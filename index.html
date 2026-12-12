@@ -1,0 +1,994 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Tarix globusi</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Interaktiv tarix globusi (History Globe). Aylantiriladigan globusda davrni tanlang (mil. av. 123 000-yildan 2000-yilgacha), davlatni bosing va uning tarixini o'qing. Rim, Xan, imperiyalar asri, ikki jahon urushi, Sovuq urushdan keyingi dunyo xaritalari. O'zbekcha va inglizcha. Historical atlas, world history map.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: a large globe on the left, a reading panel on the right; era buttons run along the top of the globe. */
+:root {
+  --bg: #EDF1F4;
+  --surface: #F8FAFB;
+  --fg: #13222D;
+  --muted: #566774;
+  --line: #D0DAE1;
+  --ocean: #C6D9E6;
+  --land: #E4E9EC;
+  --accent: #0E6B8C;
+  --accent-fg: #FFFFFF;
+  --focus: #0E6B8C;
+  --font-display: "Bricolage Grotesque", "Inter", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0D1820; --surface: #13242E; --fg: #E5EEF2; --muted: #93A6B2; --line: #254050;
+    --ocean: #0A2536; --land: #1C3340; --accent: #55BEDC; --accent-fg: #06222D; --focus: #55BEDC;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0D1820; --surface: #13242E; --fg: #E5EEF2; --muted: #93A6B2; --line: #254050;
+  --ocean: #0A2536; --land: #1C3340; --accent: #55BEDC; --accent-fg: #06222D; --focus: #55BEDC;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 28px;
+}
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.wrap { max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.brand { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.brand h1 { font-family: var(--font-display); font-weight: 700; font-size: 1.7rem; line-height: 1.1; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+.brand p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+.lang { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--surface); }
+.lang button { border: 0; background: transparent; padding: 7px 14px; cursor: pointer; font-weight: 600; font-size: 0.85rem; letter-spacing: 0.04em; color: var(--muted); }
+.lang button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (min-width: 940px) { .layout { grid-template-columns: minmax(0, 1fr) 390px; } }
+.stage { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.eras { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: thin; }
+.era { flex: 0 0 auto; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 7px 12px; cursor: pointer; font-variant-numeric: tabular-nums; font-weight: 600; font-size: 0.88rem; white-space: nowrap; }
+.era[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.eratitle { display: flex; flex-direction: column; gap: 2px; }
+.eratitle h2 { margin: 0; font-family: var(--font-display); font-size: 1.25rem; font-weight: 600; }
+.eratitle p { margin: 0; color: var(--muted); max-width: 68ch; }
+.globewrap { position: relative; width: 100%; aspect-ratio: 1 / 1; max-height: min(78vh, 760px); margin: 0 auto; touch-action: none; }
+canvas#globe { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; border-radius: 50%; }
+canvas#globe:active { cursor: grabbing; }
+.tip { position: absolute; pointer-events: none; background: var(--fg); color: var(--bg); padding: 3px 9px; border-radius: 6px; font-size: 0.82rem; font-weight: 600; white-space: nowrap; transform: translate(-50%, -140%); z-index: 3; }
+.status { position: absolute; left: 0; right: 0; bottom: 6px; text-align: center; color: var(--muted); font-size: 0.82rem; pointer-events: none; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; }
+.legend .lt { color: var(--muted); font-size: 0.8rem; margin-right: 4px; }
+.chip { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 3px 11px 3px 8px; font-size: 0.8rem; cursor: pointer; }
+.chip[aria-pressed="true"] { border-color: var(--fg); }
+.chip i { width: 11px; height: 11px; border-radius: 50%; display: inline-block; flex: 0 0 auto; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.search { display: flex; flex-direction: column; gap: 5px; }
+.search label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; }
+.search input { width: 100%; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); }
+.info { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.info h3 { margin: 0; font-family: var(--font-display); font-size: 1.55rem; line-height: 1.15; font-weight: 700; text-wrap: balance; overflow-wrap: anywhere; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag { font-size: 0.76rem; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.info p { margin: 0; max-width: 62ch; }
+.note { color: var(--muted); font-size: 0.88rem; }
+.links { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.88rem; }
+a { color: var(--accent); }
+.history h4 { margin: 4px 0 6px; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; }
+.history ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border-left: 2px solid var(--line); }
+.history li { display: grid; grid-template-columns: 5.2rem minmax(0, 1fr); gap: 10px; padding: 5px 0 5px 12px; position: relative; font-size: 0.9rem; }
+.history li button { all: unset; display: contents; cursor: pointer; }
+.history .yr { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--muted); }
+.history .nm { overflow-wrap: anywhere; }
+.history li[aria-current="true"] .yr, .history li[aria-current="true"] .nm { color: var(--fg); font-weight: 700; }
+.history li::before { content: ""; position: absolute; left: -6px; top: 13px; width: 10px; height: 10px; border-radius: 50%; background: var(--surface); border: 2px solid var(--line); }
+.history li[aria-current="true"]::before { background: var(--accent); border-color: var(--accent); }
+.history li:hover .nm { text-decoration: underline; }
+.foot { color: var(--muted); font-size: 0.8rem; max-width: 90ch; }
+@media (max-width: 520px) { .brand h1 { font-size: 1.4rem; } .panel { padding: 14px; } }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <h1 id="t-title">Tarix globusi</h1>
+      <p id="t-sub">Davrni tanlang, globusni aylantiring, davlatni bosing.</p>
+    </div>
+    <div class="lang" role="group" aria-label="Til / Language">
+      <button type="button" id="lang-uz" aria-pressed="true">UZ</button>
+      <button type="button" id="lang-en" aria-pressed="false">EN</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <section class="stage">
+      <div class="eras" id="eras" role="group" aria-label="Davrlar"></div>
+      <div class="eratitle"><h2 id="era-h"></h2><p id="era-p"></p></div>
+      <div class="globewrap" id="gw">
+        <canvas id="globe" role="img" aria-label="Aylantiriladigan tarixiy globus"></canvas>
+        <div class="tip" id="tip" hidden></div>
+        <div class="status" id="status"></div>
+      </div>
+      <div class="legend" id="legend"></div>
+    </section>
+
+    <aside class="panel">
+      <div class="search">
+        <label for="q" id="t-search">Davlat yoki hududni qidiring</label>
+        <input id="q" type="text" list="names" autocomplete="off" placeholder="">
+        <datalist id="names"></datalist>
+      </div>
+      <div class="info" id="info"></div>
+    </aside>
+  </div>
+
+  <p class="foot" id="foot"></p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- Content ---------- */
+  var ERAS = [
+    { id: "e-123000bc", file: "data/e-123000bc.json", y: ["Mil. av. 123 000", "123,000 BCE"],
+      h: ["Ilk odamlar dunyosi", "World of early humans"],
+      p: ["Yevrosiyoda Neandertallar va boshqa qadimgi odam turlari yashagan. Xaritadagi shakllar ularning taxminiy tarqalish hududini ko'rsatadi. Davlatlar hali yo'q edi.",
+          "Neanderthals and other early human species lived across Eurasia. The shapes show approximate ranges. There were no states yet."] },
+    { id: "e200", file: "data/e200.json", y: ["200-yil", "200 CE"],
+      h: ["Rim, Xan va Parfiya davri", "Age of Rome, Han and Parthia"],
+      p: ["Yevrosiyoda Rim, Parfiya va Xan imperiyalari hukmronlik qilgan, ularni Buyuk Ipak yo'li bog'lab turgan. Boshqa hududlarda ovchi-terimchi xalqlar va mahalliy madaniyatlar yashagan.",
+          "Rome, Parthia and Han China dominated Eurasia, linked by the Silk Road. Elsewhere, hunter-gatherer peoples and local cultures held the land."] },
+    { id: "e300", file: "data/e300.json", y: ["300-yil", "300 CE"],
+      h: ["Rim tetrarxiyasi davri", "Age of the Roman Tetrarchy"],
+      p: ["293-yilda imperator Diokletian Rimni to'rt hukmdor boshqaradigan tizimga (tetrarxiya) o'tkazgan. Xaritada Rimning shunday bo'lingan hududlari ko'rinadi. Xitoyda Szin sulolasi parchalanish arafasida, Hindistonda Gupta davlati yuksalmoqda.",
+          "In 293 Emperor Diocletian split Roman rule among four rulers (the tetrarchy), and the map shows those divisions. In China the Jin dynasty was heading toward collapse, and in India the Gupta state was rising."] },
+    { id: "e400", file: "data/e400.json", y: ["400-yil", "400 CE"],
+      h: ["Xalqlarning buyuk ko'chishi", "The Great Migrations"],
+      p: ["395-yilda Rim imperiyasi G'arbiy va Sharqiy qismlarga bo'lingan. Xunnlar bosimi ostida german qabilalari imperiya hududiga kira boshlagan.",
+          "In 395 the Roman Empire was split into western and eastern halves. Pushed by the Huns, Germanic tribes began to move into imperial territory."] },
+    { id: "e500", file: "data/e500.json", y: ["500-yil", "500 CE"],
+      h: ["German qirolliklari davri", "Age of the Germanic kingdoms"],
+      p: ["476-yilda G'arbiy Rim imperiyasi tugagach, uning hududida vestgotlar, ostgotlar, franklar, vandallar va burgundlar qirolliklari paydo bo'lgan. Sharqiy Rim (Vizantiya) saqlanib qolgan.",
+          "After the Western Roman Empire ended in 476, Visigothic, Ostrogothic, Frankish, Vandal and Burgundian kingdoms took its place. The Eastern Roman (Byzantine) Empire survived."] },
+    { id: "e600", file: "data/e600.json", y: ["600-yil", "600 CE"],
+      h: ["Ilk o'rta asrlar oxiri", "End of the early Middle Ages"],
+      p: ["VII asr boshida franklar kuchaymoqda, Vizantiya Eron bilan uzoq urush olib bormoqda, Osiyo dashtlarida go'ktürklar hukmronlik qilmoqda. Arabistonda esa 610-yildan boshlab Islom paydo bo'ladi.",
+          "At the start of the 7th century the Franks were growing stronger, Byzantium was locked in a long war with Persia, and the Göktürks dominated the Asian steppe. In Arabia, Islam began to emerge from 610."] },
+    { id: "e1900", file: "data/e1900.json", y: ["1900-yil", "1900"],
+      h: ["Imperiyalar asri", "Age of empires"],
+      p: ["XX asr boshida Yevropa davlatlari Afrika va Osiyoning katta qismini mustamlaka qilgan edi. Eng yirik imperiyalar: Britaniya, Rossiya, Usmoniylar, Germaniya va Fransiya.",
+          "At the start of the 20th century, European powers ruled much of Africa and Asia. The biggest empires were British, Russian, Ottoman, German and French."] },
+    { id: "e1914", file: "data/e1914.json", y: ["1914-yil", "1914"],
+      h: ["Birinchi jahon urushi arafasi", "Eve of World War I"],
+      p: ["1914-yil yozida Yevropadagi ittifoqlar tizimi urushga aylandi. Bir tomonda Antanta (Britaniya, Fransiya, Rossiya), ikkinchi tomonda Markaziy davlatlar (Germaniya, Avstriya–Vengriya, keyinroq Usmoniylar).",
+          "In summer 1914 Europe's alliance system turned into war: the Entente (Britain, France, Russia) against the Central Powers (Germany, Austria-Hungary, later the Ottomans)."] },
+    { id: "e1930", file: "data/e1930.json", y: ["1930-yil", "1930"],
+      h: ["Ikki urush oralig'i", "Interwar years"],
+      p: ["Birinchi jahon urushidan keyin Avstriya–Vengriya, Usmoniylar va Rossiya imperiyalari yo'q bo'lib, yangi davlatlar paydo bo'ldi. 1929-yildan Buyuk depressiya butun dunyoga ta'sir qildi.",
+          "After World War I the Austro-Hungarian, Ottoman and Russian empires were gone and new states appeared. From 1929 the Great Depression hit the whole world."] },
+    { id: "e1945", file: "data/e1945.json", y: ["1945-yil", "1945"],
+      h: ["Ikkinchi jahon urushi oxiri", "End of World War II"],
+      p: ["Urush 1945-yilda tugadi (Yevropada may, Osiyoda sentabr), oktabrda BMT tashkil topdi. Germaniya to'rt zonaga, Koreya ikkiga bo'lindi, mustamlaka imperiyalari tarqala boshladi.",
+          "The war ended in 1945 (May in Europe, September in Asia) and the UN was founded in October. Germany was split into four zones, Korea into two, and colonial empires began to unravel."] },
+    { id: "e1994", file: "data/e1994.json", y: ["1994-yil", "1994"],
+      h: ["Sovuq urushdan keyin", "After the Cold War"],
+      p: ["1991-yilda SSSR tarqalib, 15 ta mustaqil davlat, jumladan O'zbekiston paydo bo'ldi. Yugoslaviya parchalandi, Chexoslovakiya 1993-yilda ikkiga ajraldi.",
+          "In 1991 the USSR dissolved into 15 independent states, including Uzbekistan. Yugoslavia broke apart and Czechoslovakia split in two in 1993."] },
+    { id: "e2000", file: "data/e2000.json", y: ["2000-yil", "2000"],
+      h: ["Yangi ming yillik boshi", "Turn of the millennium"],
+      p: ["Xaritada bugungi dunyo siyosiy tuzilishining asosi ko'rinadi. 1997-yilda Gonkong Xitoy suverenitetiga o'tgan.",
+          "The map shows the political layout that today's world grew from. Hong Kong passed to Chinese sovereignty in 1997."] }
+  ];
+
+  /* [Uzbek name, Uzbek text, English text] */
+  var H = {};
+  H.e200 = {
+    "Roman Empire": ["Rim imperiyasi",
+      "Milodiy 117-yilda eng katta hududga yetib, butun O'rta yer dengizi havzasini qamragan. 200-yil atrofida Sever sulolasi hukmronlik qilardi; viloyatlar Britaniyadan Misr va Mesopotamiyagacha cho'zilgan. 235-yildan so'ng ichki inqiroz kuchaygan.",
+      "It reached its greatest extent in 117 CE and covered the whole Mediterranean basin. Around 200 CE the Severan dynasty ruled, with provinces from Britain to Egypt and Mesopotamia. A deep internal crisis began after 235."],
+    "Han": ["Xan imperiyasi (Xitoy)",
+      "Xan sulolasi Xitoyni taxminan mil. av. 202-yildan milodiy 220-yilgacha boshqargan. Ipak yo'li orqali savdo rivojlangan; qog'oz ixtirosi odatda Tsay Lun nomi bilan bog'lanadi (taxminan 105-yil). 200-yilda sulola zaiflashgan, 220-yilda Uch podsholik davri boshlangan.",
+      "The Han dynasty ruled China from about 202 BCE to 220 CE. Trade flowed along the Silk Road, and the invention of paper is usually credited to Cai Lun (around 105 CE). By 200 the dynasty was weak, and the Three Kingdoms period began in 220."],
+    "Parthian Empire": ["Parfiya (Arshakiylar) davlati",
+      "Taxminan mil. av. 247-yildan 224-yilgacha Eron va Mesopotamiyani boshqargan. Ipak yo'lidagi savdoda vositachi bo'lgan va Rim bilan tez-tez urushgan. 224-yilda Ardashir I Sosoniylar davlatiga asos solgan.",
+      "It ruled Iran and Mesopotamia from about 247 BCE to 224 CE. It acted as a middleman on the Silk Road and often fought Rome. In 224 Ardashir I founded the Sasanian state."],
+    "Axum": ["Aksum shohligi",
+      "Hozirgi Efiopiya va Eritreya hududidagi shohlik. Qizil dengiz orqali Hindiston va Rim dunyosi bilan savdo qilgan. IV asrda shoh Ezana davrida nasroniylikni qabul qilgan.",
+      "A kingdom in what is now Ethiopia and Eritrea. It traded across the Red Sea with India and the Roman world. In the 4th century, under King Ezana, it adopted Christianity."],
+    "Meroe": ["Meroe (Kush shohligi)",
+      "Nil bo'yida, hozirgi Sudan hududidagi Kush shohligining markazi. Temir eritish va piramidalari bilan mashhur. Shohlik IV asrda inqirozga yuz tutgan.",
+      "The center of the Kingdom of Kush on the Nile, in today's Sudan. It is known for ironworking and its pyramids. The kingdom declined in the 4th century."],
+    "Koguryo": ["Koguryo",
+      "Koreyaning Uch shohligidan biri; hozirgi Shimoliy Koreya va Manchuriya hududida joylashgan. An'anaga ko'ra mil. av. 37-yilda tashkil topgan va 668-yilgacha mavjud bo'lgan.",
+      "One of Korea's Three Kingdoms, in today's North Korea and Manchuria. Tradition dates its founding to 37 BCE; it lasted until 668."],
+    "Paekche": ["Pekche",
+      "Koreyaning Uch shohligidan biri, yarimorolning janubi-g'arbida. An'anaga ko'ra mil. av. 18-yilda asos solingan, 660-yilda Silla va Tan qo'shinlari tomonidan yengilgan.",
+      "One of Korea's Three Kingdoms, in the southwest of the peninsula. Tradition dates its founding to 18 BCE; it was defeated by Silla and Tang forces in 660."],
+    "Silla": ["Silla",
+      "Koreya yarimorolining janubi-sharqidagi shohlik. Uch shohlikdan g'olib chiqib, 668-yilda yarimorolning katta qismini birlashtirgan.",
+      "A kingdom in the southeast of the Korean peninsula. It came out on top of the Three Kingdoms and united most of the peninsula in 668."],
+    "Satavahanihara": ["Satavaxana davlati",
+      "Taxminan mil. av. I asrdan milodiy III asrgacha Hindistonning markaziy va janubiy qismida (Dekan) hukmronlik qilgan sulola. Dengiz orqali Rim bilan savdo qilgan.",
+      "A dynasty that ruled central and southern India (the Deccan) from about the 1st century BCE to the 3rd century CE. It traded with Rome by sea."],
+    "Magadha": ["Magadxa",
+      "Sharqiy Hindistondagi qadimiy hudud. Mauryalar imperiyasining (mil. av. IV–II asrlar) markazi bo'lgan, keyinroq Guptalar davlatining (IV asr) yuragiga aylangan.",
+      "An ancient region in eastern India. It was the heart of the Maurya Empire (4th–2nd centuries BCE) and later of the Gupta state (4th century)."],
+    "Teotihuacan": ["Teotiuakan",
+      "Hozirgi Meksika vodiysidagi shahar-davlat; Quyosh va Oy piramidalari bilan mashhur. O'z davrining eng katta shaharlaridan biri bo'lgan, milodiy VI–VIII asrlarda tanazzulga yuz tutgan.",
+      "A city-state in the valley of Mexico, famous for the Pyramids of the Sun and Moon. One of the largest cities of its time, it declined between the 6th and 8th centuries."],
+    "Moche": ["Moche madaniyati",
+      "Peruning shimoliy sohilida rivojlangan madaniyat (taxminan I–VIII asrlar). Sug'orish tizimlari, kulolchilik va g'isht piramidalari bilan mashhur.",
+      "A culture on Peru's northern coast (about the 1st–8th centuries), known for irrigation, pottery and adobe pyramids."],
+    "Nazca": ["Nasca madaniyati",
+      "Peruning janubiy sohilida yashagan; cho'lda chizilgan ulkan Nasca chiziqlari bilan mashhur. Taxminan mil. av. 100-yildan milodiy 800-yilgacha mavjud bo'lgan.",
+      "They lived on Peru's southern coast and are known for the giant Nazca lines drawn in the desert. The culture lasted from about 100 BCE to 800 CE."],
+    "Maya chiefdoms and states": ["Mayya shahar-davlatlari",
+      "Mesoamerikada (hozirgi Meksika janubi va Markaziy Amerika) joylashgan mustaqil shahar-davlatlar. Yozuv, astronomiya va kalendarni rivojlantirgan. Klassik davr taxminan 250-yildan boshlangan.",
+      "Independent city-states across Mesoamerica (southern Mexico and Central America). They developed writing, astronomy and a calendar. The Classic period began around 250."],
+    "Himyarite Kingdom": ["Himyar shohligi",
+      "Arabistonning janubida (hozirgi Yaman) joylashgan, tutatqi va ziravorlar savdosi bilan boyigan shohlik. III asr oxirida janubiy Arabistonning katta qismini birlashtirgan.",
+      "A kingdom in southern Arabia (today's Yemen) enriched by the incense and spice trade. By the late 3rd century it had united most of southern Arabia."],
+    "Southern Xiongnu": ["Janubiy Syunnu",
+      "Syunnular dasht ko'chmanchilarining ittifoqi edi. 48-yilda ular ikkiga bo'lindi; janubiy qismi Xan imperiyasi bilan ittifoq tuzib, chegara yaqinida joylashdi.",
+      "The Xiongnu were a confederation of steppe nomads. In 48 CE they split in two, and the southern group allied with Han China and settled near its border."],
+    "Armenia": ["Armaniston",
+      "Rim va Parfiya o'rtasidagi tog'li shohlik bo'lib, ikki imperiya orasida bufer vazifasini bajargan. 301-yilda dunyoda birinchi bo'lib nasroniylikni davlat dini deb e'lon qilgan.",
+      "A mountain kingdom between Rome and Parthia that served as a buffer between the two empires. In 301 it became the first state to make Christianity its official religion."]
+  };
+
+  H.e1900 = {
+    "United Kingdom of Great Britain and Ireland": ["Buyuk Britaniya va Irlandiya",
+      "Dunyodagi eng katta imperiyaning markazi edi; XX asr boshida imperiya quruqlikning taxminan to'rtdan bir qismini qamragan. Qirolicha Viktoriya 1901-yil yanvarida vafot etgan.",
+      "The center of the largest empire in history, which by the early 20th century covered about a quarter of the world's land. Queen Victoria died in January 1901."],
+    "Russian Empire": ["Rossiya imperiyasi",
+      "Ikki qit'a bo'ylab cho'zilgan imperiya, imperator Nikolay II (1894-yildan). Markaziy Osiyoning katta qismi, jumladan hozirgi O'zbekiston hududi, Rossiya nazoratida edi. Imperiya 1917-yilda tugadi.",
+      "An empire spanning two continents under Tsar Nicholas II (from 1894). Most of Central Asia, including today's Uzbekistan, was under Russian control. The empire ended in 1917."],
+    "Ottoman Empire": ["Usmoniylar imperiyasi",
+      "Sulton Abdulhamid II (1876–1909) davrida Bolqon va Shimoliy Afrikadagi ko'p yerlarni yo'qotgan bo'lsa-da, Yaqin Sharqning katta qismini boshqargan. Sultonlik 1922-yilda tugatilgan.",
+      "Under Sultan Abdulhamid II (1876–1909) it had lost much of the Balkans and North Africa but still ruled much of the Middle East. The sultanate was abolished in 1922."],
+    "Manchu Empire": ["Manjur (Tsin) imperiyasi",
+      "Xitoyni 1644-yildan 1912-yilgacha boshqargan Tsin sulolasi. 1899–1901-yillarda Yixetuan (Boksyorlar) qo'zg'oloni bo'lgan; 1912-yilda Xitoy respublikasi e'lon qilingan.",
+      "The Qing dynasty ruled China from 1644 to 1912. The Boxer Rebellion took place in 1899–1901, and a republic was declared in 1912."],
+    "Imperial Japan": ["Yaponiya imperiyasi",
+      "Meydzi davrida (1868-yildan) tez modernizatsiya qilingan. 1895-yilda Xitoyni mag'lub etib, Tayvanni qo'lga kiritgan.",
+      "Rapidly modernized in the Meiji era (from 1868). In 1895 it defeated China and took Taiwan."],
+    "Germany": ["Germaniya imperiyasi",
+      "1871-yilda birlashtirilgan. Qaysar Vilgelm II (1888-yildan) davrida sanoati tez o'sgan va Afrika hamda Tinch okeanida mustamlakalar olgan. 1918-yilgacha mavjud bo'lgan.",
+      "United in 1871. Under Kaiser Wilhelm II (from 1888) its industry grew fast and it acquired colonies in Africa and the Pacific. It lasted until 1918."],
+    "France": ["Fransiya",
+      "Uchinchi respublika (1870–1940). Afrika va Hindixitoyda ulkan mustamlaka imperiyasini boshqargan.",
+      "The Third Republic (1870–1940). It governed a large colonial empire in Africa and Indochina."],
+    "Austria Hungary": ["Avstriya–Vengriya",
+      "1867-yilda tuzilgan qo'sh monarxiya; imperator Frans Iosif (1848–1916). Ko'p millatli davlat 1918-yilda parchalangan.",
+      "A dual monarchy formed in 1867 under Emperor Franz Joseph (1848–1916). The multi-ethnic state broke apart in 1918."],
+    "United States of America": ["AQSH",
+      "1898-yilgi Ispaniya–Amerika urushidan keyin Filippin, Puerto-Riko va Guamni oldi; o'sha yili Gavayi ham qo'shib olindi.",
+      "After the 1898 Spanish–American War it acquired the Philippines, Puerto Rico and Guam; Hawaii was annexed the same year."],
+    "Italy": ["Italiya",
+      "1861–1870-yillarda birlashgan. Eritreya va Somalida mustamlakalari bo'lgan; 1896-yilda Adva jangida Efiopiyadan yengilgan.",
+      "Unified in 1861–1870. It held colonies in Eritrea and Somalia and lost to Ethiopia at the Battle of Adwa in 1896."],
+    "Ethiopia": ["Efiopiya",
+      "Afrikada mustaqilligini saqlab qolgan kam davlatlardan biri. Imperator Menelik II 1896-yilda Adva jangida Italiya qo'shinini mag'lub etgan.",
+      "One of the few African states to stay independent. Emperor Menelik II defeated an Italian army at Adwa in 1896."],
+    "British Raj": ["Britaniya Hindistoni",
+      "1858-yildan 1947-yilgacha Hindistonni Britaniya toji bevosita boshqargan. Hozirgi Hindiston, Pokiston va Bangladeshning katta qismini qamragan.",
+      "From 1858 to 1947 the British Crown ruled India directly. It covered most of today's India, Pakistan and Bangladesh."],
+    "Congo": ["Kongo",
+      "Belgiya qiroli Leopold II ning shaxsiy mulki bo'lgan Kongo erkin davlati (1885–1908). Aholini shafqatsiz ekspluatatsiya qilgani jahon noroziligiga sabab bo'lgan; 1908-yilda Belgiya davlati nazoratiga o'tgan.",
+      "The Congo Free State (1885–1908) was the personal property of Belgium's King Leopold II. Its brutal exploitation of the population caused an international outcry, and in 1908 it passed to the Belgian state."],
+    "Rattanakosin Kingdom": ["Siam (Rattanakosin shohligi)",
+      "Hozirgi Tailand. Shoh Chulalongkorn (Rama V) davrida modernizatsiya qilib, Yevropa mustamlakachiligidan saqlanib qolgan.",
+      "Today's Thailand. Under King Chulalongkorn (Rama V) it modernized and avoided European colonization."],
+    "Persia": ["Eron (Fors)",
+      "Qojarlar sulolasi hukmronligida. 1905–1911-yillarda konstitutsiya talab qilgan inqilob bo'lgan.",
+      "Ruled by the Qajar dynasty. The Constitutional Revolution took place in 1905–1911."],
+    "central Asian khanates": ["Markaziy Osiyo xonliklari",
+      "Buxoro amirligi (1868-yildan) va Xiva xonligi (1873-yildan) Rossiyaning himoyasidagi davlatlar edi. Qo'qon xonligi 1876-yilda bekor qilinib, Rossiya Turkistoniga qo'shib olingan. Bu hududlar hozirgi O'zbekistonni ham qamraydi.",
+      "The Emirate of Bukhara (from 1868) and the Khanate of Khiva (from 1873) were Russian protectorates. The Khanate of Kokand was abolished in 1876 and absorbed into Russian Turkestan. These lands include much of today's Uzbekistan."],
+    "Korea": ["Koreya",
+      "1897-yilda Koreya imperiyasi e'lon qilingan; 1910-yilda Yaponiya uni o'ziga qo'shib olgan.",
+      "The Korean Empire was proclaimed in 1897; Japan annexed it in 1910."],
+    "Sokoto Caliphate": ["Sokoto xalifaligi",
+      "1804-yilda Usmon dan Fodio tomonidan asos solingan; hozirgi Nigeriya shimolidagi eng yirik davlat. 1903-yilda Britaniya bosib olgan.",
+      "Founded in 1804 by Usman dan Fodio, the largest state in what is now northern Nigeria. Britain conquered it in 1903."],
+    "Netherlands Indies": ["Niderland Hindistoni",
+      "Hozirgi Indoneziya hududidagi Gollandiya mustamlakasi. 1945-yilda mustaqillik e'lon qilingan, 1949-yilda Gollandiya uni tan olgan.",
+      "The Dutch colony in what is now Indonesia. Independence was declared in 1945 and the Netherlands recognized it in 1949."],
+    "Brazil": ["Braziliya",
+      "1889-yilda imperiya o'rniga respublika e'lon qilingan; qullik 1888-yilda bekor qilingan.",
+      "A republic replaced the empire in 1889; slavery had been abolished in 1888."],
+    "Mexico": ["Meksika",
+      "Porfirio Dias hukmronligi (1876–1911, uzilishlar bilan) ostida. 1910-yilda Meksika inqilobi boshlangan.",
+      "Under Porfirio Díaz (1876–1911, with a break). The Mexican Revolution began in 1910."],
+    "Egypt": ["Misr",
+      "Rasman Usmoniylar tarkibida bo'lsa-da, amalda 1882-yildan Britaniya nazoratida edi.",
+      "Formally Ottoman, but under British control in practice since 1882."]
+  };
+
+  H.e1914 = {
+    "Serbia": ["Serbiya",
+      "1914-yil 28-iyunda Sarayevoda avstriya taxt vorisi Frans Ferdinandni serb millatchisi Gavrilo Prinsip o'ldirgan. Avstriya–Vengriya 28-iyulda Serbiyaga urush e'lon qilgan va urush zanjiri boshlangan.",
+      "On 28 June 1914 the Austrian heir Franz Ferdinand was killed in Sarajevo by the Serb nationalist Gavrilo Princip. Austria-Hungary declared war on Serbia on 28 July, setting off the chain of war declarations."],
+    "German Empire": ["Germaniya imperiyasi",
+      "1914-yil avgustida Rossiya va Fransiyaga urush e'lon qilgan va neytral Belgiyaga bostirib kirgan. Markaziy davlatlarning asosiy kuchi edi.",
+      "In August 1914 it declared war on Russia and France and invaded neutral Belgium. It was the main power of the Central Powers."],
+    "Belgium": ["Belgiya",
+      "Neytral davlat edi. 1914-yil 4-avgustda Germaniya bosib kirgach, Britaniya urushga kirgan.",
+      "A neutral country. When Germany invaded on 4 August 1914, Britain entered the war."],
+    "United Kingdom of Great Britain and Ireland": ["Buyuk Britaniya",
+      "1914-yil 4-avgustda Germaniyaga urush e'lon qilgan. Kanada, Avstraliya va Hindiston kabi imperiya hududlari ham urushda qatnashgan.",
+      "It declared war on Germany on 4 August 1914. Imperial territories such as Canada, Australia and India took part too."],
+    "France": ["Fransiya",
+      "Antanta tarkibida Germaniyaga qarshi urushgan. G'arbiy front asosan Fransiya va Belgiya hududidan o'tgan.",
+      "A member of the Entente fighting Germany. The Western Front ran mostly through France and Belgium."],
+    "Russian Empire": ["Rossiya imperiyasi",
+      "1914-yil iyulida safarbarlik e'lon qilib, Serbiyani qo'llab-quvvatlagan. Urush imperiyaga og'ir tushib, 1917-yilda inqilobga olib kelgan.",
+      "It mobilized in July 1914 in support of Serbia. The war strained the empire and led to revolution in 1917."],
+    "Ottoman Empire": ["Usmoniylar imperiyasi",
+      "1914-yil oxirida Markaziy davlatlar tomonida urushga kirgan. Urush oxirida imperiya yengilgan va parchalangan.",
+      "It entered the war on the side of the Central Powers in late 1914. It was defeated and broken up after the war."],
+    "Austro-Hungarian Empire": ["Avstriya–Vengriya",
+      "Urushni Serbiyaga hujum bilan boshlagan. Ko'p millatli imperiya 1918-yilda parchalanib ketgan.",
+      "It started the war by attacking Serbia. The multi-ethnic empire fell apart in 1918."],
+    "Empire of Japan": ["Yaponiya imperiyasi",
+      "1914-yil avgustida Antanta tomonida urushga kirib, Germaniyaning Tinch okeanidagi orollari va Tsindaoni egallagan.",
+      "It joined the Entente in August 1914 and took Germany's Pacific islands and Qingdao."],
+    "United States": ["AQSH",
+      "Urushning dastlabki yillarida betaraf bo'lgan va 1917-yil aprelida Antanta tomonida kirgan.",
+      "It stayed neutral in the early years and joined the Entente side in April 1917."],
+    "Kingdom of Italy": ["Italiya qirolligi",
+      "Germaniya va Avstriya–Vengriya bilan Uchlik ittifoqida bo'lsa-da, 1914-yilda betaraflikni e'lon qilgan; 1915-yilda Antanta tomonida urushga kirgan.",
+      "Though in the Triple Alliance with Germany and Austria-Hungary, it declared neutrality in 1914 and joined the Entente in 1915."],
+    "Bulgaria": ["Bolgariya",
+      "1915-yilda Markaziy davlatlar tomonida urushga kirgan.",
+      "It joined the Central Powers in 1915."],
+    "Tibet": ["Tibet",
+      "1913-yilda o'n uchinchi Dalay Lama mustaqillikni e'lon qilgan; 1950-yilgacha amalda mustaqil bo'lgan.",
+      "The 13th Dalai Lama declared independence in 1913, and Tibet was effectively independent until 1950."],
+    "Mongolia": ["Mongoliya",
+      "1911-yilda Tsin imperiyasidan ajralib chiqib, Bogd Xon boshchiligida avtonom davlat bo'lgan.",
+      "It broke away from the Qing in 1911 and became an autonomous state under the Bogd Khan."],
+    "Manchu Empire": ["Xitoy (Tsin imperiyasi o'rnida)",
+      "Tsin sulolasi 1912-yil fevralida tugagan va Xitoy respublikasi tuzilgan. Xarita tuzuvchilar bu hududni 1914-yilda ham shu nom bilan ko'rsatgan.",
+      "The Qing dynasty ended in February 1912 and the Republic of China was formed. The map dataset still labels this area with the old name."],
+    "British Raj": ["Britaniya Hindistoni",
+      "Birinchi jahon urushida 1 milliondan ortiq hindistonlik askar Britaniya imperiyasi safida xizmat qilgan.",
+      "More than a million Indian soldiers served in the British Empire's forces in World War I."]
+  };
+
+  H.e1930 = {
+    "Germany": ["Germaniya",
+      "Veymar respublikasi davri. Buyuk depressiya ishsizlikni oshirgan; 1930-yil sentabr saylovida natsistlar partiyasi parlamentdagi ikkinchi yirik partiyaga aylangan.",
+      "The Weimar Republic. The Great Depression drove up unemployment, and in the September 1930 election the Nazi party became the second-largest in parliament."],
+    "Italy": ["Italiya",
+      "1922-yildan Benito Mussolini boshchiligidagi fashistik tuzum hukmronlik qilgan.",
+      "A fascist regime under Benito Mussolini had ruled since 1922."],
+    "Poland": ["Polsha",
+      "1918-yilda yuz yildan ortiq bo'linib turgandan keyin qayta tiklangan davlat. Yuzef Pilsudskiy siyosatda hal qiluvchi rol o'ynagan.",
+      "Re-created in 1918 after more than a century of partition. Józef Piłsudski was the dominant political figure."],
+    "Czechoslovakia": ["Chexoslovakiya",
+      "1918-yilda tashkil topgan; Markaziy Yevropadagi nisbatan barqaror demokratiya.",
+      "Founded in 1918, it was one of the more stable democracies in Central Europe."],
+    "Yugoslavia": ["Yugoslaviya",
+      "Serblar, xorvatlar va sloveniyaliklar qirolligi 1929-yilda Yugoslaviya deb nomlangan.",
+      "The Kingdom of Serbs, Croats and Slovenes was renamed Yugoslavia in 1929."],
+    "Republic of Turkey": ["Turkiya Respublikasi",
+      "1923-yilda Mustafo Kamol Otaturk tomonidan e'lon qilingan. Islohotlar, jumladan 1928-yilda lotin alifbosiga o'tish amalga oshirilgan.",
+      "Proclaimed in 1923 by Mustafa Kemal Atatürk. Reforms followed, including the switch to the Latin alphabet in 1928."],
+    "Empire of Japan": ["Yaponiya imperiyasi",
+      "1931-yilda Manchuriyaga bostirib kirib, 1932-yilda u yerda Manchukuo qo'g'irchoq davlatini tuzgan.",
+      "It invaded Manchuria in 1931 and set up the puppet state of Manchukuo there in 1932."],
+    "Manchuria": ["Manchuriya",
+      "1930-yilda Chjan Syueliang nazorati ostida edi. 1931-yilda Yaponiya bosib olgan.",
+      "In 1930 it was under the control of Zhang Xueliang. Japan seized it in 1931."],
+    "Chinese Warlords": ["Xitoy (lordlar davri)",
+      "1928-yilda Guomindan hukumati Xitoyni rasman birlashtirgan, ammo amalda viloyatlarni mahalliy harbiy hukmdorlar boshqargan.",
+      "The Nationalist government nominally unified China in 1928, but regional warlords held real power in many provinces."],
+    "Ethiopia": ["Efiopiya",
+      "1930-yilda Xayle Selassie imperator bo'lgan. 1935-yilda Italiya bosib kirgan.",
+      "Haile Selassie was crowned emperor in 1930. Italy invaded in 1935."],
+    "British Raj": ["Britaniya Hindistoni",
+      "1930-yilda Mahatma Gandi Tuz yurishini (mart–aprel) uyushtirib, mustaqillik harakatini kuchaytirgan.",
+      "In 1930 Mahatma Gandhi led the Salt March (March–April), energizing the independence movement."],
+    "Mandatory Palestine (GB)": ["Falastin (Britaniya mandati)",
+      "Millatlar Ligasi mandati asosida Britaniya boshqargan (1920–1948).",
+      "Administered by Britain under a League of Nations mandate (1920–1948)."],
+    "Mesopotamia (GB)": ["Mesopotamiya (Britaniya mandati)",
+      "Hozirgi Iroq; Britaniya mandati ostida bo'lgan va 1932-yilda mustaqillikka erishgan.",
+      "Today's Iraq, a British mandate that became independent in 1932."],
+    "Syria (France)": ["Suriya (Fransiya mandati)",
+      "Millatlar Ligasi mandati asosida Fransiya boshqargan; mustaqillikka 1946-yilda erishgan.",
+      "Administered by France under a League of Nations mandate; it became independent in 1946."],
+    "Danzig": ["Dansig",
+      "1920–1939-yillarda Millatlar Ligasi himoyasidagi erkin shahar. 1939-yil sentabrida Germaniya uni qo'shib olgan.",
+      "A free city under League of Nations protection from 1920 to 1939. Germany annexed it in September 1939."],
+    "Hejaz": ["Hijoz",
+      "Makka va Madinani o'z ichiga olgan hudud. 1932-yilda Ibn Saud tashkil etgan Saudiya Arabistoniga qo'shilgan.",
+      "The region containing Mecca and Medina. It was merged into Saudi Arabia, founded by Ibn Saud, in 1932."],
+    "Mongolia": ["Mongoliya",
+      "1924-yildan Mongoliya Xalq Respublikasi, SSSR bilan yaqin ittifoqda.",
+      "The Mongolian People's Republic since 1924, closely allied with the USSR."],
+    "United States": ["AQSH",
+      "1929-yildagi fond bozori inqirozidan keyin Buyuk depressiyaga uchragan.",
+      "Hit by the Great Depression after the 1929 stock market crash."],
+    "Spain": ["Ispaniya",
+      "1931-yilda monarxiya tugatilib, respublika e'lon qilingan. 1936–1939-yillarda fuqarolar urushi bo'lgan.",
+      "The monarchy ended in 1931 and a republic was declared. A civil war followed in 1936–1939."]
+  };
+
+  var TETRARCH = function (n, uzn) {
+    return [uzn,
+      "Diokletian 293-yilda imperiyani to'rt hukmdor (ikki avgust va ikki qaysar) boshqaradigan tetrarxiya tizimiga o'tkazgan; bu hudud ana shu hukmdorlardan biriga bo'ysungan. Keyinchalik, 324-yilda Konstantin butun imperiyani yana yagona hukmdor sifatida birlashtirgan.",
+      "In 293 Diocletian set up the tetrarchy, with two senior emperors and two junior ones, and this territory answered to one of them. In 324 Constantine later reunited the whole empire under a single ruler."];
+  };
+  H.e300 = {
+    "Rome (Diocletianus)": TETRARCH("", "Rim (Diokletian hududi)"),
+    "Rome (Maximian)": TETRARCH("", "Rim (Maksimian hududi)"),
+    "Rome (Galerius)": TETRARCH("", "Rim (Galeriy hududi)"),
+    "Rome (Constantinus)": TETRARCH("", "Rim (Konstantiy–Konstantin hududi)"),
+    "Gupta Empire": ["Gupta imperiyasi",
+      "Taxminan 320-yildan Shimoliy Hindistonda hukmronlik qilgan sulola. Matematika, astronomiya va san'at rivojlangan davr bo'lib, Aryabxata kabi olimlar shu davrda yetishgan.",
+      "A dynasty that ruled northern India from about 320. Mathematics, astronomy and the arts flourished, and scholars such as Aryabhata worked in this era."],
+    "Jin": ["Szin sulolasi (Xitoy)",
+      "280-yilda Xitoyni birlashtirgan Szin sulolasi. 316-yilda uning shimoliy qismi ko'chmanchi davlatlar zarbasi ostida qulagan, sulola janubda 420-yilgacha davom etgan.",
+      "The Jin dynasty reunified China in 280. In 316 its northern half fell to attacks from nomad-led states, and the dynasty carried on in the south until 420."],
+    "Han Zhao": ["Xan-Chjao",
+      "Syunnu zodagoni Lyu Yuan 304-yilda asos solgan davlat. 316-yilda Szin sulolasining shimoliy poytaxtini egallagan.",
+      "A state founded in 304 by the Xiongnu noble Liu Yuan. In 316 it captured the northern capital of the Jin dynasty."],
+    "Parthian Empire": ["Parfiya (nomi eskirgan)",
+      "Parfiya davlati 224-yilda Sosoniylar tomonidan ag'darilgan, shuning uchun 300-yilda bu hudud aslida Sosoniylar nazoratida bo'lgan. Xarita ma'lumotlarida eski nom saqlanib qolgan bo'lishi mumkin.",
+      "The Parthian state was overthrown by the Sasanians in 224, so in 300 this area was really under Sasanian control. The map data may have kept the old name."]
+  };
+
+  H.med = {
+    "Hunnic Empire": ["Xunnlar davlati",
+      "Sharqdan Yevropaga kelgan ko'chmanchi xunnlar xalqlarning buyuk ko'chishini tezlashtirgan: ularning bosimidan qochgan german qabilalari Rim hududiga o'tgan. Atilla davrida (taxminan 434–453) xunnlar eng qudratli bo'lgan.",
+      "The nomadic Huns, arriving from the east, sped up the Great Migrations: Germanic tribes fleeing them crossed into Roman land. The Huns were at their strongest under Attila (about 434–453)."],
+    "Western Roman Empire": ["G'arbiy Rim imperiyasi",
+      "395-yilda imperiya ikkiga bo'linganidan so'ng G'arbiy qism german qabilalari hujumlaridan zaiflashgan. 476-yilda sarkarda Odoakr oxirgi imperator Romul Avgustulni taxtdan tushirgan; bu sana o'rta asrlar boshlanishi deb hisoblanadi.",
+      "After the empire split in 395, the Western half was weakened by Germanic attacks. In 476 the general Odoacer deposed the last emperor, Romulus Augustulus, a date often used for the start of the Middle Ages."],
+    "Eastern Roman Empire": ["Sharqiy Rim (Vizantiya) imperiyasi",
+      "Poytaxti Konstantinopol. Iqtisodiy jihatdan barqaror bo'lgani uchun G'arbdan farqli o'laroq saqlanib qolgan. Yustinian I (527–565) davrida eng qudratli bo'lib, Shimoliy Afrika va Italiyaning katta qismini qaytarib olgan; Ayo Sofiya shu davrda qurilgan. Imperiya 1453-yilgacha mavjud bo'lgan.",
+      "Its capital was Constantinople. Thanks to a stable economy it survived where the West did not. Under Justinian I (527–565) it was at its peak, retaking North Africa and much of Italy, and Hagia Sophia was built. The empire lasted until 1453."],
+    "Visigoths": ["Vestgotlar",
+      "Xunnlardan qochib Rim hududiga o'tgan g'arbiy gotlar 410-yilda sarkarda Alarix boshchiligida Rimni egallab, uch kun talagan. 418-yilda Galliyaning janubi-g'arbida ilk varvar qirolligini tuzgan. Keyinchalik franklardan yengilib, Ispaniyada davom etgan.",
+      "The western Goths, who had fled the Huns into Roman land, took Rome under Alaric in 410 and plundered it for three days. In 418 they founded the first barbarian kingdom in southwest Gaul. Later beaten by the Franks, they continued in Spain."],
+    "Ostrogoths": ["Ostgotlar",
+      "Italiyada poytaxti Ravenna bo'lgan kuchli qirollik tuzgan. Qirol Teodorix antik madaniyatni saqlashga va Rimni tiklashga intilgan; faylasuf Boetsiy uning vaziri bo'lgan. VI asr o'rtalarida Vizantiya istilosi bu qirollikni tugatgan.",
+      "They built a strong kingdom in Italy with its capital at Ravenna. King Theodoric tried to preserve ancient culture and restore Rome, and the philosopher Boethius served as his minister. In the mid-6th century the Byzantine conquest ended the kingdom."],
+    "Vandals": ["Vandallar",
+      "Shimoliy Afrikada (Karfagen atrofida) qirollik tuzgan german qabilasi. 455-yilda Rimni talagan. 534-yilda Vizantiya sarkardasi Velizariy qirollikni tugatgan.",
+      "A Germanic people who founded a kingdom in North Africa around Carthage. They sacked Rome in 455, and the Byzantine general Belisarius ended their kingdom in 534."],
+    "Franks": ["Franklar",
+      "Meroveylar urug'idan chiqqan Xlodvig 486-yilda Suasson yaqinida Rim qo'shinini yengib, Galliyada qirollik tuzgan va 496-yilda Rim cherkovi tartibida xristianlikni qabul qilgan. Franklar german davlatlari orasida eng mustahkami bo'lgan; Fransiya nomi shu hududdan kelib chiqqan.",
+      "Clovis, of the Merovingian line, beat a Roman army near Soissons in 486 and founded a kingdom in Gaul, then adopted Christianity in the Roman church's form in 496. The Franks built the most lasting of the Germanic states, and France takes its name from this region."],
+    "Frankish Kingdom": ["Franklar qirolligi",
+      "Xlodvigdan keyin qirollik o'g'illar o'rtasida bo'linib, Avstriya, Neystriya va Burgundiyaga ajralgan. VII asrda Merovinglar qirollari zaiflashib, hokimiyat saroy mersi qo'liga o'ta boshlagan. Karl Martell 732-yilda Puate jangida arablarni to'xtatgan; uning o'g'li Pipin Pakana 751-yilda qirol bo'lib, Karolinglar sulolasiga asos solgan.",
+      "After Clovis the kingdom was divided among his sons into Austrasia, Neustria and Burgundy. In the 7th century the Merovingian kings weakened and real power passed to the mayors of the palace. Charles Martel stopped the Arabs at Poitiers in 732, and his son Pepin the Short became king in 751, founding the Carolingian dynasty."],
+    "Neustria": ["Neystriya",
+      "Frank qirolligining g'arbiy qismi (Parij atrofi). Avstriya va Burgundiya bilan birga qirollikning uch asosiy qismidan biri bo'lgan.",
+      "The western part of the Frankish kingdom, around Paris. With Austrasia and Burgundy it was one of the kingdom's three main parts."],
+    "Burgundians": ["Burgundlar",
+      "Reyn bo'ylaridan Rona vodiysiga ko'chgan german qabilasi. V asrda Burgundiya qirolligini tuzgan; 534-yilda franklar uni bo'ysundirgan.",
+      "A Germanic people who moved from the Rhine to the Rhône valley. They founded the Kingdom of Burgundy in the 5th century, and the Franks conquered it in 534."],
+    "Alamans": ["Alamanlar",
+      "Reyn yuqori oqimidagi german qabilalari ittifoqi. 496-yil atrofida Xlodvig tomonidan mag'lub etilgan.",
+      "A confederation of Germanic tribes on the upper Rhine. Clovis defeated them around 496."],
+    "Anglo-Saxons": ["Anglosakslar",
+      "Angllar, sakslar va yutlar V asrdan boshlab Britaniya orollariga ko'chib o'tgan. Ularning qirolliklaridan keyinchalik Angliya davlati shakllangan.",
+      "Angles, Saxons and Jutes began settling Britain in the 5th century. Their kingdoms later grew into the English state."],
+    "Saxons": ["Sakslar",
+      "Shimoliy Germaniyadagi german qabilasi; ularning bir qismi Britaniyaga ko'chgan. Buyuk Karl ularni uzoq urushlardan so'ng VIII asr oxirida bo'ysundirgan.",
+      "A Germanic people of northern Germany, some of whom moved to Britain. Charlemagne subdued them after long wars at the end of the 8th century."],
+    "Slavs": ["Slavyanlar",
+      "Slavyanlarning ajdodlari Elba yuqori oqimidan Dneprning o'rta havzasigacha bo'lgan hududda yashagan. VI asrda ular Dunay sohiliga yetib, g'arbiy, sharqiy va janubiy guruhlarga ajralgan. Slavyan davlatlari VII–X asrlarda tashkil topgan.",
+      "The ancestors of the Slavs lived from the upper Elbe to the middle Dnieper. In the 6th century they reached the Danube and split into western, eastern and southern groups. Slavic states formed in the 7th–10th centuries."],
+    "Bulgars": ["Bulg'orlar",
+      "Turkiy bulg'or qabilalari xalqlarning ko'chishi davomida g'arbga siljigan. 681-yilda Asparux ilk slavyan davlati – Bulg'or podsholigiga asos solgan; bulg'orlar keyinchalik slavyanlar bilan aralashib ketgan.",
+      "Turkic Bulgar tribes moved west during the migrations. In 681 Asparuh founded the first Slavic-ruled state, the Bulgarian realm, and the Bulgars later merged with the Slavs."],
+    "Avars": ["Avarlar",
+      "VI asrda Sharqiy Yevropa dashtlaridan Dunay bo'ylariga kelgan ko'chmanchilar ittifoqi. Vizantiyaga hujum qilib, 626-yilda Konstantinopolni qamal qilgan.",
+      "A nomadic confederation that moved from the Eastern European steppe to the Danube in the 6th century. It attacked Byzantium and besieged Constantinople in 626."],
+    "Khazars": ["Xazarlar",
+      "Volga va Kaspiy bo'ylaridagi turkiy xalqlar davlati (VII–X asrlar). Kiyev Rusining dastlabki knyazlari ularga qarshi ham jang qilgan.",
+      "A Turkic state around the Volga and Caspian (7th–10th centuries). The early princes of Kievan Rus also fought them."],
+    "Göktürks": ["Go'ktürklar (Turk xoqonligi)",
+      "552-yilda Oltoy tomonlarda tashkil topgan ilk yirik turkiy davlat bo'lib, Xitoy chegarasidan Qora dengiz atroflarigacha cho'zilgan. VI asr oxirida Sharqiy va G'arbiy xoqonliklarga bo'lingan. G'arbiy xoqonlik Markaziy Osiyoni, jumladan hozirgi O'zbekiston hududini ham o'z ichiga olgan.",
+      "The first great Turkic state, founded around 552 in the Altai region, stretched from the Chinese border toward the Black Sea. It split into Eastern and Western khaganates in the late 6th century, and the Western khaganate covered Central Asia, including today's Uzbekistan."],
+    "Ruanruan": ["Juan-juan (Ruanruan) xoqonligi",
+      "Mo'g'uliston dashtlaridagi ko'chmanchi davlat (IV–VI asrlar). 552-yilda go'ktürklar tomonidan yengilgan.",
+      "A nomadic state on the Mongolian steppe (4th–6th centuries). The Göktürks defeated it in 552."],
+    "Sui Empire": ["Suy imperiyasi",
+      "581-yilda Xitoyni birlashtirgan sulola. Buyuk kanalni qurdirgan. 618-yilda Tan sulolasi bilan almashgan.",
+      "The dynasty that reunified China in 581. It had the Grand Canal built and was replaced by the Tang in 618."],
+    "Toba Wei": ["Shimoliy Vey",
+      "Syanbi (Toba) xalqi 386-yilda tuzgan davlat. 439-yilda Shimoliy Xitoyni birlashtirgan va buddaviylikni qo'llab-quvvatlagan.",
+      "A state founded by the Xianbei (Tuoba) in 386. It united northern China in 439 and supported Buddhism."],
+    "Sixteen Kingdoms": ["O'n olti qirollik (Xitoy)",
+      "304–439-yillarda Shimoliy Xitoyda ko'chmanchi va xitoy sulolalari o'rtasida ko'plab qisqa umrli davlatlar almashgan. Shimoliy Vey ularni birlashtirgan.",
+      "Between 304 and 439 many short-lived states, nomad-led and Chinese, rose and fell in northern China until the Northern Wei united it."],
+    "Sasanian Empire": ["Sosoniylar davlati (Eron)",
+      "224-yilda Ardashir I asos solgan Eron davlati, Vizantiyaning asosiy raqibi. VII asrda Xusrav II davrida Vizantiya bilan uzoq urush (602–628) ikkala tomonni ham holdan toydirgan. Arablar zarbasi bilan davlat 651-yilga kelib qulagan.",
+      "The Iranian state founded by Ardashir I in 224 and Byzantium's chief rival. A long war with Byzantium in the 7th century (602–628), under Khosrow II, exhausted both sides. After the Arab conquest the state fell by 651."],
+    "Hejaz": ["Hijoz",
+      "Makka va Madina joylashgan hudud; Hindistondan Vizantiyaga boradigan karvon yo'lida turgan. Makkadagi Ka'ba umumiy ziyoratgoh bo'lgan. 570-yilda Makkada Muhammad (s.a.v.) tug'ilgan, 610-yildan Islom paydo bo'lgan. 622-yilgi hijrat musulmon yil hisobining boshi hisoblanadi. 632-yilda Muhammad (s.a.v.) vafot etgach, arab qabilalari yagona davlat – Xalifalikka birlashgan.",
+      "The region containing Mecca and Medina, on the caravan route from India to Byzantium. The Kaaba in Mecca was a shared shrine. Muhammad was born in Mecca in 570, and Islam began to emerge from 610. The Hijra of 622 marks the start of the Muslim calendar. After Muhammad's death in 632, the Arab tribes united in a single state, the Caliphate."],
+    "Lombard principalities": ["Langobard knyazliklari",
+      "Germanlarning langobard qabilasi 568-yilda Shimoliy Italiyaga bostirib kirgan. Ostgot qirolligi tugagach, u yerda Langobard qirolligini tuzgan.",
+      "The Lombards, a Germanic people, invaded northern Italy in 568. After the Ostrogothic kingdom ended, they founded a Lombard kingdom there."],
+    "Yamato": ["Yamato davlati (Yaponiya)",
+      "Yaponiyaning ilk markazlashgan davlati; hukmdorlari imperator sulolasining ajdodlari. Buddaviylik VI asrda Koreya orqali kirib kelgan.",
+      "Japan's first centralized state, ruled by the ancestors of the imperial line. Buddhism arrived through Korea in the 6th century."],
+    "Empire of Ghana": ["Gana imperiyasi",
+      "G'arbiy Afrikada joylashgan, oltin va tuz savdosi bilan boyigan davlat. U hozirgi Gana emas, balki hozirgi Mavritaniya va Mali hududida bo'lgan.",
+      "A West African state enriched by the gold and salt trade. It lay in today's Mauritania and Mali, not in modern Ghana."],
+    "Tiahuanaco Empire": ["Tiauanako",
+      "Boliviya yaqinidagi Titikaka ko'li bo'yida joylashgan Andlarning yirik markazi, ulkan tosh inshootlari bilan mashhur.",
+      "A major Andean center near Lake Titicaca, known for its monumental stone structures."],
+    "Huari Empire": ["Huari davlati",
+      "Peru Andlaridagi ilk yirik davlatlardan biri (taxminan 600–1000-yillar).",
+      "One of the first large states in the Peruvian Andes (about 600–1000)."]
+  };
+  H.med["Persia"] = H.med["Sasanian Empire"];
+  H.med["Visigothic Kingdom"] = H.med["Visigoths"];
+  H.med["Maya states"] = H.e200["Maya chiefdoms and states"];
+
+  var GERMANY_ZONE =["Germaniya (ishg'ol zonasi)",
+    "1945-yil may oyida taslim bo'lgach, Germaniya to'rt ishg'ol zonasiga (AQSH, Britaniya, Fransiya, SSSR) bo'lingan; Berlin ham shunday bo'lingan. 1949-yilda ikki davlat – GFR va GDR tuzilgan.",
+    "After surrendering in May 1945, Germany was divided into four occupation zones (US, British, French, Soviet), and Berlin was divided the same way. In 1949 two states emerged: West and East Germany."];
+  var KOREA_ZONE = ["Koreya (bo'lingan)",
+    "1945-yilda Yaponiya hukmronligi tugagach, yarimorol 38-parallel bo'yicha Sovet va Amerika zonalariga bo'lingan. 1948-yilda ikki alohida davlat tashkil topgan.",
+    "When Japanese rule ended in 1945, the peninsula was divided along the 38th parallel into Soviet and American zones. Two separate states were founded in 1948."];
+  H.e1945 = {
+    "USSR": ["SSSR (Sovet Ittifoqi)",
+      "1922-yilda tuzilgan. O'zbekiston SSR 1924-yilda tashkil topgan va 1925-yilda SSSRga kirgan. Ikkinchi jahon urushida g'alaba qozonib, Sharqiy Yevropaning katta qismini o'z ta'sir doirasiga olgan. 1991-yilda tarqalgan.",
+      "Formed in 1922. The Uzbek SSR was created in 1924 and joined the USSR in 1925. After winning World War II it gained influence over much of Eastern Europe. It dissolved in 1991."],
+    "United States": ["AQSH",
+      "Urushdan dunyodagi eng kuchli iqtisod va harbiy kuch sifatida chiqqan. 1945-yil 6 va 9-avgustda Yaponiyaning Xirosima va Nagasaki shaharlariga atom bombalarini tashlagan.",
+      "It emerged from the war as the strongest economy and military power. On 6 and 9 August 1945 it dropped atomic bombs on the Japanese cities of Hiroshima and Nagasaki."],
+    "United Kingdom": ["Buyuk Britaniya",
+      "Urushda g'olib bo'lgan, ammo iqtisodiyoti zaiflashgan. 1947-yilda Hindistonga mustaqillik berilishi bilan mustamlaka imperiyasi tarqala boshlagan.",
+      "A victor, but economically weakened. Its colonial empire began to unravel when India became independent in 1947."],
+    "France": ["Fransiya",
+      "1940-yilda Germaniya bosib olgan, 1944-yilda ozod qilingan. Urushdan keyin Germaniyada o'z zonasi bo'lgan; mustamlakalarda mustaqillik harakatlari kuchaygan.",
+      "Occupied by Germany in 1940 and liberated in 1944. After the war it held a zone in Germany, and independence movements grew in its colonies."],
+    "China": ["Xitoy",
+      "Yaponiyaga qarshi sakkiz yillik urushdan (1937–1945) g'olib chiqqan. 1946–1949-yillarda kommunistlar va Guomindan o'rtasida fuqarolar urushi davom etgan; 1949-yilda Xitoy Xalq Respublikasi e'lon qilingan.",
+      "It won the eight-year war against Japan (1937–1945). A civil war between the Communists and the Nationalists followed in 1946–1949, and the People's Republic of China was proclaimed in 1949."],
+    "Japan (USA)": ["Yaponiya (AQSH ishg'oli)",
+      "1945-yil 15-avgustda taslim bo'lishini e'lon qilgan va 1952-yilgacha Amerika boshchiligidagi ittifoqchi kuchlar ishg'oli ostida bo'lgan. 1947-yilda yangi konstitutsiya kuchga kirgan.",
+      "It announced surrender on 15 August 1945 and was occupied by US-led Allied forces until 1952. A new constitution took effect in 1947."],
+    "Poland": ["Polsha",
+      "Urushda eng og'ir yo'qotishlarga uchragan davlatlardan biri. Chegaralari g'arbga siljigan: sharqiy yerlar SSSRga o'tgan, Germaniyaning sharqiy yerlari Polshaga berilgan.",
+      "One of the countries that suffered most in the war. Its borders shifted west: eastern lands went to the USSR, and eastern German lands were given to Poland."],
+    "Yugoslavia": ["Yugoslaviya",
+      "Partizan rahbari Iosip Broz Tito boshchiligida 1945-yil noyabrida federativ respublika e'lon qilingan; Tito 1980-yilgacha davlatni boshqargan.",
+      "Led by partisan chief Josip Broz Tito, a federal republic was proclaimed in November 1945. Tito ruled until 1980."],
+    "India": ["Hindiston",
+      "1947-yil avgustida Britaniyadan mustaqillik olgan va Hindiston hamda Pokiston ikki davlatga bo'lingan.",
+      "It won independence from Britain in August 1947, and the subcontinent was partitioned into India and Pakistan."],
+    "Indonesia": ["Indoneziya",
+      "1945-yil 17-avgustda Sukarno va Xatta mustaqillikni e'lon qilgan; Gollandiya uni 1949-yilda tan olgan.",
+      "Sukarno and Hatta declared independence on 17 August 1945. The Netherlands recognized it in 1949."],
+    "Tonkin": ["Tonkin (Shimoliy Vyetnam)",
+      "1945-yil 2-sentabrda Xo Shi Min Xanoyda Vyetnam Demokratik Respublikasi mustaqilligini e'lon qilgan.",
+      "On 2 September 1945 Ho Chi Minh proclaimed the independence of the Democratic Republic of Vietnam in Hanoi."],
+    "Czechoslovakia": ["Chexoslovakiya",
+      "1938–1939-yillarda Germaniya tomonidan parchalab olingan, 1945-yilda tiklangan. 1948-yilda kommunistlar hokimiyatni olgan.",
+      "Broken up by Germany in 1938–1939 and restored in 1945. The Communists took power in 1948."]
+  };
+  ["Germany (France)", "Germany (Soviet)", "Germany (UK)", "Germany (USA)"].forEach(function (k) { H.e1945[k] = GERMANY_ZONE; });
+  ["Korea (USA)", "Korea (USSR)"].forEach(function (k) { H.e1945[k] = KOREA_ZONE; });
+
+  var INDEP91 = function (nu) { return [nu, "SSSR tarqalishi bilan 1991-yilda mustaqil davlat bo'lgan.", "Became an independent state in 1991 as the USSR dissolved."]; };
+  H.m = {
+    "Uzbekistan": ["O'zbekiston",
+      "1991-yil 31-avgustda mustaqillik e'lon qilgan. Poytaxti Toshkent. Hududida Buyuk Ipak yo'lining markazlari – Samarqand, Buxoro va Xiva joylashgan.",
+      "Declared independence on 31 August 1991. Its capital is Tashkent, and Silk Road centers such as Samarkand, Bukhara and Khiva lie within it."],
+    "Russia": ["Rossiya",
+      "1991-yil dekabrida SSSR tarqalgach, uning asosiy vorisiga aylangan. Dunyodagi eng katta maydonli davlat.",
+      "After the USSR dissolved in December 1991 it became its main successor state. It is the largest country by area."],
+    "Ukraine": ["Ukraina",
+      "1991-yil 24-avgustda mustaqillik e'lon qilgan; 1-dekabrdagi referendum bilan tasdiqlangan.",
+      "Declared independence on 24 August 1991, confirmed by a referendum on 1 December."],
+    "Kazakhstan": ["Qozog'iston",
+      "SSSR tarkibidagi oxirgi respublika sifatida 1991-yil 16-dekabrda mustaqillik e'lon qilgan.",
+      "The last Soviet republic to declare independence, on 16 December 1991."],
+    "Kyrgyzstan": ["Qirg'iziston", "1991-yil 31-avgustda mustaqillik e'lon qilgan.", "Declared independence on 31 August 1991."],
+    "Tajikistan": ["Tojikiston",
+      "1991-yil 9-sentabrda mustaqillik e'lon qilgan; 1992–1997-yillarda fuqarolar urushini boshdan kechirgan.",
+      "Declared independence on 9 September 1991 and went through a civil war in 1992–1997."],
+    "Turkmenistan": ["Turkmaniston", "1991-yil 27-oktabrda mustaqillik e'lon qilgan.", "Declared independence on 27 October 1991."],
+    "Azerbaijan": INDEP91("Ozarbayjon"),
+    "Armenia": INDEP91("Armaniston"),
+    "Georgia": INDEP91("Gruziya"),
+    "Byelarus": INDEP91("Belarus"),
+    "Germany": ["Germaniya",
+      "1990-yil 3-oktabrda G'arbiy va Sharqiy Germaniya birlashgan. Berlin devori 1989-yil noyabrida qulagan.",
+      "West and East Germany reunited on 3 October 1990. The Berlin Wall fell in November 1989."],
+    "China": ["Xitoy",
+      "Xitoy Xalq Respublikasi 1949-yildan beri mavjud. 1978-yildan boshlangan iqtisodiy islohotlar uni dunyoning yirik iqtisodiyotlaridan biriga aylantirgan.",
+      "The People's Republic has existed since 1949. Economic reforms begun in 1978 turned it into one of the world's largest economies."],
+    "India": ["Hindiston",
+      "1947-yilda mustaqil bo'lgan. 1991-yildagi iqtisodiy islohotlar iqtisodiyotni tashqi bozorga ochgan.",
+      "Independent since 1947. Economic reforms in 1991 opened its economy to the outside world."],
+    "United States": ["AQSH",
+      "1991-yilda Sovuq urush tugagach, dunyoning eng yirik iqtisodiyoti va harbiy kuchlaridan biri bo'lib qolgan.",
+      "After the Cold War ended in 1991 it remained the world's largest economy and one of its leading military powers."],
+    "South Africa": ["Janubiy Afrika",
+      "1994-yil aprelida barcha irqlar ishtirokida birinchi saylov o'tib, aparteid tugagan; Nelson Mandela prezident bo'lgan.",
+      "In April 1994 the first elections open to all races ended apartheid, and Nelson Mandela became president."],
+    "Rwanda": ["Ruanda",
+      "1994-yil aprel–iyul oylarida tutsilarga qarshi genotsid bo'lgan; yuz minglab odam halok bo'lgan.",
+      "Between April and July 1994 a genocide against the Tutsi killed hundreds of thousands of people."],
+    "Serbia": ["Serbiya",
+      "Yugoslaviya parchalangach (1991–1992), Serbiya va Chernogoriya 1992–2003-yillarda Yugoslaviya Federal Respublikasini tashkil qilgan.",
+      "After Yugoslavia broke apart (1991–1992), Serbia and Montenegro formed the Federal Republic of Yugoslavia, which lasted until 2003."],
+    "Czech Republic": ["Chexiya",
+      "1993-yil 1-yanvarda Chexoslovakiya tinch yo'l bilan ikki davlatga ajralgan.",
+      "On 1 January 1993 Czechoslovakia split peacefully into two states."],
+    "Slovakia": ["Slovakiya",
+      "1993-yil 1-yanvarda Chexoslovakiya tinch yo'l bilan ikki davlatga ajralgan.",
+      "On 1 January 1993 Czechoslovakia split peacefully into two states."],
+    "Bosnia and Herzegovina": ["Bosniya va Gertsegovina",
+      "1992–1995-yillarda urush bo'lgan; 1995-yildagi Deyton kelishuvi bilan tugagan.",
+      "A war was fought in 1992–1995 and ended with the Dayton Agreement of 1995."]
+  };
+
+  function blurbFor(eraId, name) {
+    var key = (eraId === "e1994" || eraId === "e2000") ? "m" : eraId;
+    var hit = (H[key] && H[key][name]) || null;
+    if (!hit && (eraId === "e300" || eraId === "e400" || eraId === "e500" || eraId === "e600")) {
+      hit = H.med[name] || H.e200[name] || null;
+    }
+    return hit;
+  }
+
+  var UI = {
+    title: ["Tarix globusi", "History Globe"],
+    sub: ["Davrni tanlang, globusni aylantiring, davlatni bosing.", "Pick an era, spin the globe, click a country."],
+    search: ["Davlat yoki hududni qidiring", "Find a country or region"],
+    searchPh: ["Masalan: Rim imperiyasi", "For example: Roman Empire"],
+    hint: ["Sudrab aylantiring · g'ildirak bilan yaqinlashtiring · bosing", "Drag to spin · scroll to zoom · click"],
+    loading: ["Xarita yuklanmoqda…", "Loading map…"],
+    err: ["Xaritani yuklab bo'lmadi.", "Could not load the map."],
+    emptyH: ["Globusdan hudud tanlang", "Pick a place on the globe"],
+    emptyP: ["Davlat yoki hududni bossangiz, uning shu davrdagi tarixi va boshqa davrlardagi holati shu yerda ko'rinadi.", "Click a country or region and you will see its story for this era here, and what held that same place in other eras."],
+    ctrl: ["Boshqaruvchi", "Controlled by"],
+    prec1: ["Taxminiy chegara", "Approximate border"], prec2: ["O'rtacha aniqlikdagi chegara", "Moderately precise border"], prec3: ["Aniq belgilangan chegara", "Well-defined border"],
+    noText: ["Bu hudud uchun qisqa tarix matni hali qo'shilmagan. Quyidagi havolalar orqali batafsil o'qishingiz mumkin.", "No short history text has been written for this one yet. The links below lead to fuller articles."],
+    wikiEn: ["Vikipediya (inglizcha)", "Wikipedia (English)"], wikiUz: ["Vikipediya (o'zbekcha)", "Wikipedia (Uzbek)"],
+    same: ["Shu joy tarix davomida", "This same place through time"],
+    none: ["nomi ko'rsatilgan davlat yo'q", "no named state on this map"],
+    legend: ["Eng katta hududlar:", "Largest areas:"],
+    foot: ["Chegaralar André Ourednikning historical-basemaps ma'lumotlariga asoslangan va ayniqsa qadimgi davrlar uchun taxminiy. Tarixiy chegaralar ko'pincha munozarali, shuning uchun muhim xulosalar uchun boshqa manbalar bilan solishtiring. Qisqa tarix matnlari sodda bayon qilingan va nashr qilishdan oldin manbalar bilan tekshirilishi kerak.",
+           "Borders are based on André Ourednik's historical-basemaps data and are approximate, especially for ancient eras. Historical borders are often disputed, so check important conclusions against other sources. The short history texts are simplified and should be checked against sources before publishing."]
+  };
+
+  /* ---------- State ---------- */
+  var lang = 0;
+  try { if (localStorage.getItem("tg-lang") === "en") lang = 1; } catch (e) {}
+  var cache = {};           // eraId -> prepared data
+  var era = ERAS[2];        // opens on 1900, the age of empires
+  var data = null;
+  var sel = null;           // { feat, pt:[lon,lat] }
+  var hover = null;
+  var hiSubject = null;
+  var rot = [-62, -32, 0];
+  var k = 1, baseK = 1, w = 0, h = 0, dpr = 1;
+  var spinning = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var dirtyPick = true;
+  var colors = {};
+
+  var $ = function (id) { return document.getElementById(id); };
+  var canvas = $("globe"), ctx = canvas.getContext("2d");
+  var pickCanvas = document.createElement("canvas"), pctx = pickCanvas.getContext("2d", { willReadFrequently: true });
+  var projection = d3.geoOrthographic().clipAngle(90).precision(0.6);
+  var path = d3.geoPath(projection, ctx);
+  var pickPath = d3.geoPath(projection, pctx);
+  var graticule = d3.geoGraticule10();
+
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function isDark() {
+    var r = document.documentElement, t = r.getAttribute("data-theme");
+    if (t === "dark") return true; if (t === "light") return false;
+    return window.matchMedia("(prefers-color-scheme: dark)").matches;
+  }
+  var PAL = ["#4C8DC0", "#D98B48", "#6AAE78", "#B9667E", "#8B7AC6", "#C8B047", "#47A3A0", "#C86A58", "#7D9B48", "#5B74BA", "#B98AB1", "#9C8C6C", "#3E8E9A", "#CE7F9A"];
+  function readTheme() {
+    var cs = getComputedStyle(document.documentElement), dk = isDark();
+    colors.ocean = cs.getPropertyValue("--ocean").trim();
+    colors.land = cs.getPropertyValue("--land").trim();
+    colors.line = dk ? "rgba(230,240,245,0.35)" : "rgba(19,34,45,0.35)";
+    colors.grat = dk ? "rgba(230,240,245,0.08)" : "rgba(19,34,45,0.08)";
+    colors.sel = cs.getPropertyValue("--fg").trim();
+    colors.pal = PAL.map(function (c) { var d = d3.color(c); return (dk ? d.darker(0.35) : d).formatRgb(); });
+    colors.palHi = PAL.map(function (c) { var d = d3.color(c); return (dk ? d.brighter(0.5) : d.brighter(0.6)).formatRgb(); });
+  }
+
+  /* ---------- Data ---------- */
+  function prep(raw) {
+    var fix = function (polys) {
+      return polys.map(function (p) {
+        return d3.geoArea({ type: "Polygon", coordinates: p }) > 2 * Math.PI ? p.map(function (r) { return r.slice().reverse(); }) : p;
+      });
+    };
+    var feats = raw.f.map(function (f, i) {
+      var polys = fix(f.g), best = null, bestA = -1, total = 0;
+      polys.forEach(function (p) {
+        var a = d3.geoArea({ type: "Polygon", coordinates: p }); total += a;
+        if (a > bestA) { bestA = a; best = p; }
+      });
+      var geom = { type: "MultiPolygon", coordinates: polys };
+      return { id: i, n: f.n, s: f.s, p: f.p, geom: geom, area: total, c: d3.geoCentroid({ type: "Polygon", coordinates: best }) };
+    });
+    var bySubj = d3.rollup(feats, function (v) { return d3.sum(v, function (d) { return d.area; }); }, function (d) { return d.s; });
+    var ranked = Array.from(bySubj.entries()).sort(function (a, b) { return b[1] - a[1]; });
+    var rank = {}; ranked.forEach(function (e, i) { rank[e[0]] = i; });
+    feats.forEach(function (f) { f.ci = rank[f.s] % PAL.length; });
+    return { feats: feats, base: { type: "MultiPolygon", coordinates: fix(raw.b) }, top: ranked.slice(0, 8) };
+  }
+  function load(e) {
+    if (cache[e.id]) return Promise.resolve(cache[e.id]);
+    return fetch(e.file).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (raw) { cache[e.id] = prep(raw); return cache[e.id]; });
+  }
+  function featureAt(d, pt) {
+    for (var i = 0; i < d.feats.length; i++) if (d3.geoContains(d.feats[i].geom, pt)) return d.feats[i];
+    return null;
+  }
+
+  /* ---------- Drawing ---------- */
+  function size() {
+    var r = $("gw").getBoundingClientRect();
+    w = Math.max(200, Math.round(r.width)); h = Math.max(200, Math.round(r.height));
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    [canvas, pickCanvas].forEach(function (c) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); });
+    canvas.style.width = w + "px"; canvas.style.height = h + "px";
+    var nb = Math.min(w, h) / 2 - 4;
+    k = baseK ? k * nb / baseK : nb; baseK = nb;
+    dirtyPick = true; draw();
+  }
+  function fillFor(f) {
+    var dim = hiSubject && f.s !== hiSubject;
+    var c = (hover === f || (sel && sel.feat === f)) ? colors.palHi[f.ci] : colors.pal[f.ci];
+    return dim ? d3.color(c).copy({ opacity: 0.28 }).formatRgb() : c;
+  }
+  function draw() {
+    if (!data) return;
+    projection.translate([w / 2, h / 2]).scale(k).rotate(rot);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    path.context(ctx);
+    ctx.beginPath(); path({ type: "Sphere" }); ctx.fillStyle = colors.ocean; ctx.fill();
+    ctx.beginPath(); path(graticule); ctx.strokeStyle = colors.grat; ctx.lineWidth = 1; ctx.stroke();
+    ctx.beginPath(); path(data.base); ctx.fillStyle = colors.land; ctx.fill();
+    ctx.lineWidth = 0.6; ctx.strokeStyle = colors.line;
+    for (var i = 0; i < data.feats.length; i++) {
+      var f = data.feats[i];
+      ctx.beginPath(); path(f.geom); ctx.fillStyle = fillFor(f); ctx.fill(); ctx.stroke();
+    }
+    if (sel) { ctx.beginPath(); path(sel.feat.geom); ctx.lineWidth = 2.2; ctx.strokeStyle = colors.sel; ctx.stroke(); }
+    ctx.beginPath(); path({ type: "Sphere" }); ctx.lineWidth = 1.2; ctx.strokeStyle = colors.line; ctx.stroke();
+    dirtyPick = true;
+  }
+  function drawPick() {
+    pctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    pctx.clearRect(0, 0, w, h);
+    pickPath.context(pctx);
+    for (var i = 0; i < data.feats.length; i++) {
+      var n = i + 1;
+      pctx.beginPath(); pickPath(data.feats[i].geom);
+      pctx.fillStyle = "rgb(" + (n & 255) + "," + (n >> 8) + ",0)"; pctx.fill();
+    }
+    dirtyPick = false;
+  }
+  function pick(x, y) {
+    if (!data) return null;
+    var dx = x - w / 2, dy = y - h / 2;
+    if (dx * dx + dy * dy > k * k) return null;
+    if (dirtyPick) drawPick();
+    var p = pctx.getImageData(Math.round(x * dpr), Math.round(y * dpr), 1, 1).data;
+    if (p[3] < 250) return null;
+    var idx = p[0] + (p[1] << 8) - 1;
+    return data.feats[idx] || null;
+  }
+  var raf = 0;
+  function schedule() { if (!raf) raf = requestAnimationFrame(function () { raf = 0; draw(); }); }
+
+  /* ---------- Panel ---------- */
+  function nameOf(eraId, n) { var b = blurbFor(eraId, n); return b && lang === 0 ? b[0] : n; }
+  function setLangText() {
+    $("t-title").textContent = UI.title[lang]; $("t-sub").textContent = UI.sub[lang];
+    $("t-search").textContent = UI.search[lang]; $("q").placeholder = UI.searchPh[lang];
+    $("foot").textContent = UI.foot[lang];
+    document.documentElement.lang = lang === 0 ? "uz" : "en";
+    $("lang-uz").setAttribute("aria-pressed", String(lang === 0)); $("lang-en").setAttribute("aria-pressed", String(lang === 1));
+    $("era-h").textContent = era.h[lang]; $("era-p").textContent = era.p[lang];
+    $("eras").setAttribute("aria-label", lang === 0 ? "Davrlar" : "Eras");
+    Array.prototype.forEach.call($("eras").children, function (b, i) { b.textContent = ERAS[i].y[lang]; });
+    $("globe").setAttribute("aria-label", lang === 0 ? "Aylantiriladigan tarixiy globus" : "Interactive historical globe");
+    fillNames(); renderLegend(); renderInfo(); setStatus();
+  }
+  function setStatus(msg) { $("status").textContent = msg || UI.hint[lang]; }
+  function fillNames() {
+    if (!data) return;
+    var dl = $("names"); dl.innerHTML = "";
+    var seen = {};
+    data.feats.forEach(function (f) {
+      var nm = nameOf(era.id, f.n);
+      if (seen[nm]) return; seen[nm] = 1;
+      var o = document.createElement("option"); o.value = nm; dl.appendChild(o);
+    });
+  }
+  function renderLegend() {
+    var el = $("legend"); el.innerHTML = "";
+    if (!data || era.id === "e-123000bc") return;
+    var t = document.createElement("span"); t.className = "lt"; t.textContent = UI.legend[lang]; el.appendChild(t);
+    var first = {};
+    data.feats.forEach(function (f) { if (!(f.s in first)) first[f.s] = f; });
+    data.top.forEach(function (e) {
+      var f = first[e[0]]; if (!f) return;
+      var b = document.createElement("button"); b.type = "button"; b.className = "chip";
+      b.setAttribute("aria-pressed", String(hiSubject === e[0]));
+      var i = document.createElement("i"); i.style.background = colors.pal[f.ci];
+      b.appendChild(i); b.appendChild(document.createTextNode(nameOf(era.id, e[0])));
+      b.addEventListener("click", function () { hiSubject = hiSubject === e[0] ? null : e[0]; renderLegend(); draw(); });
+      el.appendChild(b);
+    });
+  }
+  function renderInfo() {
+    var el = $("info");
+    if (!sel) {
+      el.innerHTML = "<h3>" + esc(UI.emptyH[lang]) + "</h3><p class=\"note\">" + esc(UI.emptyP[lang]) + "</p>";
+      return;
+    }
+    var f = sel.feat, b = blurbFor(era.id, f.n);
+    var html = "<h3>" + esc(nameOf(era.id, f.n)) + "</h3><div class=\"meta\"><span class=\"tag\">" + esc(era.y[lang]) + "</span>";
+    if (f.s !== f.n) html += "<span class=\"tag\">" + esc(UI.ctrl[lang]) + ": " + esc(nameOf(era.id, f.s)) + "</span>";
+    if (f.p) html += "<span class=\"tag\">" + esc(UI["prec" + f.p][lang]) + "</span>";
+    html += "</div>";
+    html += b ? "<p>" + esc(b[lang + 1]) + "</p>" : "<p class=\"note\">" + esc(UI.noText[lang]) + "</p>";
+    var q = encodeURIComponent(f.n);
+    html += "<div class=\"links\"><a href=\"https://en.wikipedia.org/w/index.php?search=" + q + "\" target=\"_blank\" rel=\"noopener\">" + esc(UI.wikiEn[lang]) + "</a>" +
+            "<a href=\"https://uz.wikipedia.org/w/index.php?search=" + encodeURIComponent(b ? b[0] : f.n) + "\" target=\"_blank\" rel=\"noopener\">" + esc(UI.wikiUz[lang]) + "</a></div>";
+    html += "<div class=\"history\"><h4>" + esc(UI.same[lang]) + "</h4><ol id=\"hist\"></ol></div>";
+    el.innerHTML = html;
+    var ol = $("hist");
+    ERAS.forEach(function (e) {
+      var d = cache[e.id]; if (!d) return;
+      var hit = featureAt(d, sel.pt);
+      var li = document.createElement("li");
+      if (e === era) li.setAttribute("aria-current", "true");
+      var btn = document.createElement("button"); btn.type = "button";
+      var y = document.createElement("span"); y.className = "yr"; y.textContent = e.y[lang];
+      var n = document.createElement("span"); n.className = "nm"; n.textContent = hit ? nameOf(e.id, hit.n) : "— " + UI.none[lang];
+      btn.appendChild(y); btn.appendChild(n); li.appendChild(btn);
+      btn.addEventListener("click", function () { setEra(e); });
+      ol.appendChild(li);
+    });
+  }
+
+  /* ---------- Actions ---------- */
+  function rotateTo(c, thenSel) {
+    spinning = false;
+    var from = rot.slice(), to = [-c[0], -c[1], 0];
+    var dl = ((to[0] - from[0] + 540) % 360) - 180;
+    var t0 = performance.now(), dur = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 700;
+    (function step(now) {
+      var t = Math.min(1, (now - t0) / dur), e = d3.easeCubicInOut(t);
+      rot = [from[0] + dl * e, from[1] + (to[1] - from[1]) * e, 0];
+      draw();
+      if (t < 1) requestAnimationFrame(step);
+    })(t0);
+  }
+  function select(f, pt, move) {
+    sel = f ? { feat: f, pt: pt || f.c } : null;
+    renderInfo(); draw();
+    if (f && move) rotateTo(f.c);
+  }
+  function setEra(e) {
+    var btns = $("eras").children;
+    $("era-h").textContent = e.h[lang]; $("era-p").textContent = e.p[lang];
+    setStatus(UI.loading[lang]);
+    load(e).then(function (d) {
+      era = e; data = d; hover = null; hiSubject = null;
+      Array.prototype.forEach.call(btns, function (b, i) { b.setAttribute("aria-pressed", String(ERAS[i] === e)); });
+      if (sel) { var f = featureAt(d, sel.pt); sel = f ? { feat: f, pt: sel.pt } : null; }
+      setLangText(); draw();
+    }).catch(function () { setStatus(UI.err[lang]); });
+  }
+
+  /* ---------- Input ---------- */
+  var ptrs = new Map(), drag = null, pinch = null;
+  var tip = $("tip");
+  function dist() { var a = Array.from(ptrs.values()); return Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y); }
+  function rel(e) { var r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+  canvas.addEventListener("pointerdown", function (e) {
+    canvas.setPointerCapture(e.pointerId); var p = rel(e); ptrs.set(e.pointerId, p); spinning = false;
+    if (ptrs.size === 1) drag = { x: p.x, y: p.y, rot: rot.slice(), moved: 0 };
+    if (ptrs.size === 2) { pinch = { d: dist(), k: k }; drag = null; }
+  });
+  canvas.addEventListener("pointermove", function (e) {
+    var p = rel(e);
+    if (ptrs.has(e.pointerId)) {
+      ptrs.set(e.pointerId, p);
+      if (pinch && ptrs.size === 2) { k = Math.max(baseK * 0.8, Math.min(baseK * 9, pinch.k * dist() / pinch.d)); schedule(); return; }
+      if (drag) {
+        var dx = p.x - drag.x, dy = p.y - drag.y; drag.moved = Math.max(drag.moved, Math.hypot(dx, dy));
+        var s = 57.3 / k;
+        rot = [drag.rot[0] + dx * s, Math.max(-90, Math.min(90, drag.rot[1] - dy * s)), 0];
+        tip.hidden = true; schedule(); return;
+      }
+    }
+    if (e.pointerType === "mouse" && !drag) {
+      var f = pick(p.x, p.y);
+      if (f !== hover) { hover = f; schedule(); }
+      if (f) { tip.hidden = false; tip.textContent = nameOf(era.id, f.n); tip.style.left = p.x + "px"; tip.style.top = p.y + "px"; }
+      else tip.hidden = true;
+    }
+  });
+  function up(e) {
+    var p = rel(e), wasClick = drag && drag.moved < 5 && ptrs.size === 1;
+    ptrs.delete(e.pointerId);
+    if (ptrs.size < 2) pinch = null;
+    if (wasClick) {
+      var f = pick(p.x, p.y);
+      if (f) { var pt = projection.invert([p.x, p.y]); select(f, pt, false); }
+    }
+    if (ptrs.size === 0) drag = null;
+  }
+  canvas.addEventListener("pointerup", up);
+  canvas.addEventListener("pointercancel", function (e) { ptrs.delete(e.pointerId); drag = null; pinch = null; });
+  canvas.addEventListener("pointerleave", function () { if (hover) { hover = null; schedule(); } tip.hidden = true; });
+  canvas.addEventListener("wheel", function (e) {
+    e.preventDefault(); spinning = false;
+    k = Math.max(baseK * 0.8, Math.min(baseK * 9, k * Math.exp(-e.deltaY * 0.0016))); schedule();
+  }, { passive: false });
+
+  $("q").addEventListener("change", function () {
+    var v = this.value.trim().toLowerCase(); if (!v || !data) return;
+    var f = data.feats.find(function (x) { return nameOf(era.id, x.n).toLowerCase() === v || x.n.toLowerCase() === v; }) ||
+            data.feats.find(function (x) { return nameOf(era.id, x.n).toLowerCase().indexOf(v) >= 0 || x.n.toLowerCase().indexOf(v) >= 0; });
+    if (f) select(f, f.c, true);
+  });
+  $("lang-uz").addEventListener("click", function () { lang = 0; try { localStorage.setItem("tg-lang", "uz"); } catch (e) {} setLangText(); });
+  $("lang-en").addEventListener("click", function () { lang = 1; try { localStorage.setItem("tg-lang", "en"); } catch (e) {} setLangText(); });
+
+  /* ---------- Boot ---------- */
+  ERAS.forEach(function (e) {
+    var b = document.createElement("button"); b.type = "button"; b.className = "era"; b.setAttribute("aria-pressed", "false");
+    b.addEventListener("click", function () { setEra(e); });
+    $("eras").appendChild(b);
+  });
+  readTheme();
+  new MutationObserver(function () { readTheme(); renderLegend(); draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function () { readTheme(); renderLegend(); draw(); });
+  new ResizeObserver(function () { size(); }).observe($("gw"));
+
+  (function spin() {
+    if (spinning && data && !ptrs.size) { rot = [rot[0] + 0.12, rot[1], 0]; draw(); }
+    requestAnimationFrame(spin);
+  })();
+
+  setStatus(UI.loading[lang]);
+  setLangText();
+  load(era).then(function (d) {
+    data = d; Array.prototype.forEach.call($("eras").children, function (b, i) { b.setAttribute("aria-pressed", String(ERAS[i] === era)); });
+    size(); setLangText();
+    // Preload the other eras so a selected place can be followed through time.
+    var rest = ERAS.filter(function (e) { return e !== era; });
+    (function next() { var e = rest.shift(); if (!e) return; load(e).then(function () { if (sel) renderInfo(); next(); }).catch(next); })();
+  }).catch(function () { setStatus(UI.err[lang]); });
+})();
+</script>
+
+</body></html>
